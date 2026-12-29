@@ -12,6 +12,7 @@
     "db:migrate": "node scripts/prisma-env.mjs migrate deploy",
     "db:push": "node scripts/prisma-env.mjs db push",
     "db:seed": "tsx prisma/seed.ts",
+    "create:staff": "tsx prisma/create-staff.ts",
     "db:reset": "node scripts/prisma-env.mjs migrate reset --force",
     "db:studio": "node scripts/prisma-env.mjs studio"
   },

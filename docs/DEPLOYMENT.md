@@ -86,6 +86,15 @@ node -e "console.log('CRON_SECRET=' + require('crypto').randomBytes(32).toString
 
    > **`npm run db:seed` wipes every registry table and rebuilds the demo dataset.** It is meant for demos only. Never run it against a database with real records, and do not add it to the deploy/build step. If you also want the sample PDFs to live in remote object storage, configure the storage variables from Step 2 in the same `.env` before seeding (otherwise the database rows point at files that only exist on the local disk).
 
+   **Starting without demo data?** An unseeded database has no users, so nobody can sign in. Create the first staff account(s) with the bootstrap script (with `.env` still on the Neon direct URL):
+
+   ```bash
+   npm run create:staff -- --email admin@your-org.org --password "<at least 10 characters>" --name "Dr. Ayesha Khan" --role SUPER_ADMIN
+   npm run create:staff -- --email officer@your-org.org --password "<at least 10 characters>" --name "Registration Officer" --role REGISTRATION_OFFICER
+   ```
+
+   `--role` is `SUPER_ADMIN` or `REGISTRATION_OFFICER`. Re-run with `--update` to reset the password/name/role of an existing staff account (bumps `tokenVersion`, revoking old sessions). Doctor accounts are created through the public registration form or the officer workspace, never by this script.
+
 5. Schema changes later: run `npx prisma migrate dev --name <change>` locally, commit the new migration, then run `npm run db:migrate` with the Neon direct URL before pushing. The Vercel build only runs `prisma generate`, never migrations.
 
 ---
@@ -282,4 +291,4 @@ These are platform constraints rather than app bugs; keep them in mind for the d
 - [ ] Optional: Upstash REST URL/token set; Resend/Twilio configured only if external alerts are needed.
 - [ ] Code pushed to GitHub; `.env` and uploads not committed.
 - [ ] Deployment verified: public pages, sign-in, document upload/download, photo, export, cron (manual and scheduled).
-- [ ] Demo accounts removed or passwords changed before any non-demo use; Hobby's non-commercial terms acknowledged.
+- [ ] Demo accounts removed or passwords changed before any non-demo use; on a clean (unseeded) database the first `SUPER_ADMIN` was created with `npm run create:staff`. Hobby's non-commercial terms acknowledged.

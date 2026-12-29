@@ -103,7 +103,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"      # 
 | `npm run db:generate` | Regenerate the Prisma client from the `.env` database URL |
 | `npm run db:migrate` | Apply migrations (`prisma migrate deploy`) |
 | `npm run db:push` | Push the schema without a migration (development only) |
-| `npm run db:seed` | Reset and seed demo data (`tsx prisma/seed.ts`) — destructive |
+| `npm run db:seed` | Reset and seed demo data (`tsx prisma/seed.ts`) - destructive |
+| `npm run create:staff -- --email <email> --password <password> --name "<Full Name>" --role SUPER_ADMIN` | Create (or with `--update`, reset) a staff account on an unseeded database |
 | `npm run db:reset` | Drop, re-migrate and re-seed the database — destructive |
 | `npm run db:studio` | Open Prisma Studio |
 
