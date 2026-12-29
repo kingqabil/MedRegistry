@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, HeartPulse, Menu, Stethoscope, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { APP_NAME, BRAND_NAME, REGION_NAME } from "@/lib/constants";
 import { cn } from "@/lib/format";
 
 const NAV = [
@@ -37,14 +38,14 @@ export function SiteHeader({ user }: { user: { name: string; role: string; home:
       )}
     >
       <div className="shell flex h-[72px] items-center justify-between gap-4">
-        <Link href="/" className="group flex items-center gap-2.5" aria-label="MedRegistry home">
+        <Link href="/" className="group flex items-center gap-2.5" aria-label={`${APP_NAME} home`}>
           <span className="relative grid h-10 w-10 place-items-center rounded-xl bg-brand-800 text-white shadow-soft transition-transform group-hover:-rotate-3">
             <HeartPulse className="h-5 w-5" aria-hidden />
             <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-paper bg-coral-400" aria-hidden />
           </span>
           <span className="leading-none">
-            <span className="block font-display text-[22px] font-semibold tracking-[-0.02em] text-brand-950">MedRegistry</span>
-            <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-brand-600">Meridian Health Region</span>
+            <span className="block font-display text-[22px] font-semibold tracking-[-0.02em] text-brand-950">{BRAND_NAME}</span>
+            <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-brand-600">{REGION_NAME}</span>
           </span>
         </Link>
 

@@ -79,7 +79,7 @@ SUPER ADMIN  (/admin)
 
 Workspace navigation (`WorkspaceShell`) adapts to role:
 
-- Admin sidebar: Dashboard, Verification queue, Notifications, Doctors, Clinics, Districts, Audit trail.
+- Admin sidebar: Dashboard, Verification queue, Notifications, Doctors, Clinics, Districts, Users & access, Audit trail.
 - Officer sidebar: Overview, Doctors, Register doctor, Clinics, Register clinic.
 - Doctor sidebar: Overview, Profile, Qualifications, Clinics, Notifications, Account.
 
@@ -94,7 +94,7 @@ The top bar shows the role-aware workspace name, a public-site link, the user ch
 ┌──────────────────────────────────────────────────────────────────────┐
 │ Logo MedRegistry      Doctors  Clinics  Map        Staff sign in ▸   │
 ├──────────────────────────────────────────────────────────────────────┤
-│  [eyebrow] Meridian Health Region · Official register                │
+│  [eyebrow] Togdheer, Sool, Sanaag Regions · Official register        │
 │  Find a verified doctor or licensed clinic near you.   (display)    │
 │  Every profile on this register has had its licence and identity     │
 │  documents checked by the Regional Health Authority.                 │

@@ -28,7 +28,7 @@ try {
 const STAFF_ROLES = ["SUPER_ADMIN", "REGISTRATION_OFFICER"] as const;
 const USAGE = [
   'Usage: npm run create:staff -- --email <email> --password <password> --name "<Full Name>" --role SUPER_ADMIN',
-  '       optional: --phone "+92 ..."   --update (reset an existing staff account)',
+  '       optional: --phone "+252 ..."  --update (reset an existing staff account)',
 ].join("\n");
 
 function parseArgs(argv: string[]) {

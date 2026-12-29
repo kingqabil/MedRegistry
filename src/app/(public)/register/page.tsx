@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ClipboardCheck, FileLock2, ShieldCheck, Stethoscope } from "lucide-react";
 import { DoctorRegistrationWizard } from "@/components/registration/doctor-registration-wizard";
+import { REGION_NAME } from "@/lib/constants";
 import { getActiveDistricts, getVerifiedClinicOptions } from "@/lib/queries/public";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Register as a doctor",
   description:
-    "Apply to join the Meridian Health Region doctor register. Submit your licence, qualifications and practice details for verification.",
+    `Apply to join the ${REGION_NAME} doctor register. Submit your licence, qualifications and practice details for verification.`,
 };
 
 const ASSURANCES = [

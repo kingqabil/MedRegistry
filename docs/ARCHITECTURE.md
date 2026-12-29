@@ -9,7 +9,7 @@ MedRegistry is a single Next.js 15 application (App Router) backed by PostgreSQL
 | Public | `/`, `/doctors`, `/doctors/[id]`, `/clinics`, `/clinics/[id]`, `/map`, `/register` | Anonymous, read-only, verified records only |
 | Doctor | `/portal/*` | Authenticated, owns one `Doctor` record |
 | Registration officer | `/officer/*` | Authenticated staff, can create and edit but never approve |
-| Super admin | `/admin/*` | Authenticated staff, approves, reveals PII, manages districts, reads audit trail |
+| Super admin | `/admin/*` | Authenticated staff, approves, reveals PII, manages districts, manages users & access, reads audit trail |
 
 The architectural principle throughout: **the server is the only authority**. Middleware performs fast, cheap redirects using the signed cookie, while every page and every route handler re-validates the session against the database (user active, token version, role) and enforces record-level access in `src/lib/access.ts` and `src/lib/services/*`.
 
@@ -154,7 +154,7 @@ The role → home mapping is `SUPER_ADMIN → /admin`, `REGISTRATION_OFFICER →
 
 Service-level rules layered on top:
 
-- Only admins can change verification status, set verification checks, review qualifications, reveal national IDs, manage districts and read the audit trail. `/api/admin/*` returns 403 for everyone else.
+- Only admins can change verification status, set verification checks, review qualifications, reveal national IDs, manage districts, manage users & access (create/edit staff accounts, reset passwords, activate/deactivate) and read the audit trail. `/api/admin/*` returns 403 for everyone else.
 - Non-admin edits to **suspended** records are rejected with `403 RECORD_SUSPENDED` (doctor profile, qualifications, documents, clinic updates/documents, non-staff affiliations).
 - Any non-admin mutation of a doctor or clinic (profile edit, qualification added, document uploaded to the record, clinic edit, affiliation change) sets the record back to `PENDING`, clears nothing else and is audited. Exceptions that preserve status: profile **photo** upload and the doctor's **availability** toggle.
 - New clinics created by a doctor through `POST /api/clinics` are forced to `ownerDoctorId = doctor.id`, `role = OWNER`, `schedule = null` and start as `PENDING`; the client cannot pick another owner.

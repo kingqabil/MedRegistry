@@ -216,7 +216,7 @@ export function DistrictManager({ districts }: { districts: DistrictRow[] }) {
                     const name = e.target.value;
                     patch({ name, slug: slugTouched ? draft.slug : slugify(name) });
                   }}
-                  placeholder="e.g. Northgate"
+                  placeholder="e.g. Burco"
                   maxLength={80}
                   required
                 />
@@ -229,17 +229,17 @@ export function DistrictManager({ districts }: { districts: DistrictRow[] }) {
                     setSlugTouched(true);
                     patch({ slug: e.target.value.toLowerCase() });
                   }}
-                  placeholder="northgate"
+                  placeholder="burco"
                   pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
                   maxLength={60}
                   required
                 />
               </Field>
               <Field label="City" htmlFor="district-city" error={fieldErrors("city")} required>
-                <Input id="district-city" value={draft.city} onChange={(e) => patch({ city: e.target.value })} placeholder="e.g. Meridian City" maxLength={80} required />
+                <Input id="district-city" value={draft.city} onChange={(e) => patch({ city: e.target.value })} placeholder="e.g. Burco" maxLength={80} required />
               </Field>
               <Field label="Region" htmlFor="district-region" error={fieldErrors("region")} required>
-                <Input id="district-region" value={draft.region} onChange={(e) => patch({ region: e.target.value })} placeholder="e.g. Meridian Health Region" maxLength={120} required />
+                <Input id="district-region" value={draft.region} onChange={(e) => patch({ region: e.target.value })} placeholder="e.g. Togdheer, Sool, Sanaag Regions" maxLength={120} required />
               </Field>
             </div>
 

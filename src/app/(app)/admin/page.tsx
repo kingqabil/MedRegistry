@@ -19,7 +19,7 @@ import { BarList, DonutChart, TrendChart } from "@/components/workspace/charts";
 import { ExpiryScanButton } from "@/components/workspace/expiry-scan-button";
 import { Panel, StatCard } from "@/components/workspace/ui";
 import { requirePageUser } from "@/lib/auth";
-import { FACILITY_TYPE_LABELS, type FacilityType } from "@/lib/constants";
+import { FACILITY_TYPE_LABELS, REGION_NAME, type FacilityType } from "@/lib/constants";
 import { daysUntil, formatDate, formatDateTime, formatNumber } from "@/lib/format";
 import { getAdminMetrics } from "@/lib/queries/admin";
 
@@ -47,7 +47,7 @@ export default async function AdminDashboardPage() {
       <PageHeader
         eyebrow="Super admin · Regional overview"
         title="Registry dashboard"
-        description="Live picture of every doctor and facility in the Meridian Health Region — verification workload, licence expiry risk and registry growth."
+        description={`Live picture of every doctor and facility in the ${REGION_NAME} — verification workload, licence expiry risk and registry growth.`}
         actions={
           <>
             <ExpiryScanButton variant="secondary" />

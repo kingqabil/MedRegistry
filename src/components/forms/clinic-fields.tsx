@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Crosshair, MapPin } from "lucide-react";
 import { DayPicker } from "@/components/forms/schedule-fields";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
-import { FACILITY_TYPES, FACILITY_TYPE_LABELS } from "@/lib/constants";
+import { FACILITY_TYPES, FACILITY_TYPE_LABELS, FEE_CURRENCY } from "@/lib/constants";
 
 export interface DistrictOption {
   id: string;
@@ -167,7 +167,7 @@ export function ClinicFields({
           </Select>
         </Field>
         <Field label="Phone" htmlFor={id("phone")} error={err("phone")} required>
-          <Input id={id("phone")} type="tel" value={value.phone} onChange={(e) => onChange({ phone: e.target.value })} placeholder="+92 51 555 0100" aria-invalid={Boolean(err("phone")) || undefined} />
+          <Input id={id("phone")} type="tel" value={value.phone} onChange={(e) => onChange({ phone: e.target.value })} placeholder="+252 63 555 0100" aria-invalid={Boolean(err("phone")) || undefined} />
         </Field>
         <Field label="Street address" htmlFor={id("address")} error={err("address")} required className="sm:col-span-2">
           <Input id={id("address")} value={value.address} onChange={(e) => onChange({ address: e.target.value })} placeholder="Building, street, sector" aria-invalid={Boolean(err("address")) || undefined} />
@@ -211,11 +211,11 @@ export function ClinicFields({
           ) : null}
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Min consultation fee" htmlFor={id("feeMin")} error={err("consultationFeeMin")} hint="In PKR" required>
-            <Input id={id("feeMin")} type="number" min={0} step={50} value={value.consultationFeeMin} onChange={(e) => onChange({ consultationFeeMin: e.target.value })} aria-invalid={Boolean(err("consultationFeeMin")) || undefined} />
+          <Field label="Min consultation fee" htmlFor={id("feeMin")} error={err("consultationFeeMin")} hint={`In ${FEE_CURRENCY}`} required>
+            <Input id={id("feeMin")} type="number" min={0} step={1} value={value.consultationFeeMin} onChange={(e) => onChange({ consultationFeeMin: e.target.value })} aria-invalid={Boolean(err("consultationFeeMin")) || undefined} />
           </Field>
-          <Field label="Max consultation fee" htmlFor={id("feeMax")} error={err("consultationFeeMax")} hint="In PKR" required>
-            <Input id={id("feeMax")} type="number" min={0} step={50} value={value.consultationFeeMax} onChange={(e) => onChange({ consultationFeeMax: e.target.value })} aria-invalid={Boolean(err("consultationFeeMax")) || undefined} />
+          <Field label="Max consultation fee" htmlFor={id("feeMax")} error={err("consultationFeeMax")} hint={`In ${FEE_CURRENCY}`} required>
+            <Input id={id("feeMax")} type="number" min={0} step={1} value={value.consultationFeeMax} onChange={(e) => onChange({ consultationFeeMax: e.target.value })} aria-invalid={Boolean(err("consultationFeeMax")) || undefined} />
           </Field>
         </div>
         <div className="sm:col-span-2">

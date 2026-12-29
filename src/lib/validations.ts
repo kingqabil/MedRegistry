@@ -55,6 +55,52 @@ export const changePasswordSchema = z
   .strict();
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 
+// ── Admin user management (SUPER_ADMIN) ────────────────────────────────────
+
+const optionalPhoneSchema = z.preprocess(
+  (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+  phoneSchema.optional(),
+);
+const clearablePhoneSchema = z.preprocess(
+  (v) => (typeof v === "string" && v.trim() === "" ? null : v),
+  phoneSchema.nullable().optional(),
+);
+
+export const staffAccountRoles = ["SUPER_ADMIN", "REGISTRATION_OFFICER"] as const;
+
+export const adminUserCreateSchema = z
+  .object({
+    name: z.string().trim().min(2, "Enter the user's full name").max(120),
+    email: emailSchema,
+    phone: optionalPhoneSchema,
+    role: z.enum(staffAccountRoles, { errorMap: () => ({ message: "Choose a staff role" }) }),
+    password: passwordSchema,
+    isActive: z.boolean().default(true),
+  })
+  .strict();
+export type AdminUserCreateInput = z.infer<typeof adminUserCreateSchema>;
+
+export const adminUserUpdateSchema = z
+  .object({
+    name: z.string().trim().min(2, "Enter the user's full name").max(120).optional(),
+    email: emailSchema.optional(),
+    phone: clearablePhoneSchema,
+    role: z.enum(["SUPER_ADMIN", "REGISTRATION_OFFICER", "DOCTOR"], {
+      errorMap: () => ({ message: "Choose a valid role" }),
+    }).optional(),
+    isActive: z.boolean().optional(),
+  })
+  .strict()
+  .refine((v) => Object.keys(v).length > 0, "Provide at least one field to update");
+export type AdminUserUpdateInput = z.infer<typeof adminUserUpdateSchema>;
+
+export const adminPasswordResetSchema = z
+  .object({
+    newPassword: passwordSchema,
+  })
+  .strict();
+export type AdminPasswordResetInput = z.infer<typeof adminPasswordResetSchema>;
+
 // ─── Schedules ───────────────────────────────────────────────────────────────
 
 export const daySchema = z.enum(DAYS);

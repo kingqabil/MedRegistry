@@ -127,17 +127,19 @@ export const SPECIALTIES = [
 
 export const COMMON_LANGUAGES = [
   "English",
-  "Urdu",
-  "Punjabi",
-  "Pashto",
-  "Sindhi",
+  "Somali",
   "Arabic",
-  "Hindi",
+  "Swahili",
+  "Amharic",
   "French",
 ] as const;
 
 export const COMMON_COUNTRIES = [
-  "Pakistan",
+  "Somaliland",
+  "Somalia",
+  "Ethiopia",
+  "Djibouti",
+  "Kenya",
   "United Kingdom",
   "United States",
   "Ireland",
@@ -145,23 +147,26 @@ export const COMMON_COUNTRIES = [
   "Australia",
   "Germany",
   "Turkey",
-  "China",
+  "Sudan",
+  "Egypt",
   "Saudi Arabia",
   "United Arab Emirates",
-  "Egypt",
   "India",
   "South Africa",
 ] as const;
 
 export const NATIONAL_ID_TYPES = ["NATIONAL_ID", "PASSPORT"] as const;
 
+export const BRAND_NAME = "MedRegistry";
+export const APP_NAME =
+  process.env.NEXT_PUBLIC_APP_NAME || "MedRegistry Togdheer Sool Sanaag Regions";
 export const REGION_NAME =
-  process.env.NEXT_PUBLIC_REGION_NAME || "Meridian Health Region";
+  process.env.NEXT_PUBLIC_REGION_LABEL || "Togdheer, Sool, Sanaag Regions";
 export const REGION_CENTER = {
-  lat: Number(process.env.NEXT_PUBLIC_REGION_CENTER_LAT || 33.6844),
-  lng: Number(process.env.NEXT_PUBLIC_REGION_CENTER_LNG || 73.0479),
+  lat: Number(process.env.NEXT_PUBLIC_REGION_LAT || 9.2),
+  lng: Number(process.env.NEXT_PUBLIC_REGION_LNG || 46.6),
 };
-export const FEE_CURRENCY = process.env.NEXT_PUBLIC_CURRENCY || "PKR";
+export const FEE_CURRENCY = process.env.NEXT_PUBLIC_CURRENCY_CODE || "USD";
 
 export const LICENSE_EXPIRY_WINDOW_DAYS = 30;
 export const MAX_UPLOAD_BYTES = Number(process.env.MAX_UPLOAD_BYTES || 5 * 1024 * 1024);

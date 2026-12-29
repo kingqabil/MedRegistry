@@ -130,7 +130,7 @@ export async function StaffDoctorRegister({ basePath, filters }: { basePath: Bas
             </select>
           </FilterField>
           <FilterField label="Clinic name" htmlFor="f-clinic">
-            <input id="f-clinic" name="clinic" type="search" defaultValue={filters.clinic ?? ""} placeholder="e.g. Cedar Hills" className={inputClass} />
+            <input id="f-clinic" name="clinic" type="search" defaultValue={filters.clinic ?? ""} placeholder="e.g. Burco Regional Hospital" className={inputClass} />
           </FilterField>
         </FilterForm>
       </Panel>

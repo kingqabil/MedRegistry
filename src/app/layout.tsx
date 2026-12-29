@@ -3,20 +3,20 @@ import "@fontsource-variable/manrope";
 import "@fontsource-variable/newsreader";
 import "./globals.css";
 import { Providers } from "@/components/providers";
-import { REGION_NAME } from "@/lib/constants";
+import { APP_NAME, BRAND_NAME, REGION_NAME } from "@/lib/constants";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
   title: {
-    default: `MedRegistry — ${REGION_NAME} Doctor & Clinic Registry`,
-    template: `%s · MedRegistry`,
+    default: `${APP_NAME} — Doctor & Clinic Registry`,
+    template: `%s · ${BRAND_NAME}`,
   },
   description:
-    "The official, verified directory of licensed doctors and healthcare facilities in the Meridian Health Region. Find trusted care, verify credentials and manage registrations.",
-  applicationName: "MedRegistry",
-  keywords: ["doctors", "clinics", "health registry", "verified physicians", "Meridian Health Region"],
+    `The official, verified directory of licensed doctors and healthcare facilities in the ${REGION_NAME}. Find trusted care, verify credentials and manage registrations.`,
+  applicationName: APP_NAME,
+  keywords: ["doctors", "clinics", "health registry", "verified physicians", REGION_NAME, "Togdheer", "Sool", "Sanaag"],
   openGraph: {
-    title: `MedRegistry — ${REGION_NAME}`,
+    title: `${APP_NAME} — ${REGION_NAME}`,
     description: "Find verified doctors and licensed clinics across the region.",
     type: "website",
   },

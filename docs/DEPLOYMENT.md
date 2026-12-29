@@ -199,9 +199,10 @@ git push -u origin main
 | `CRON_SECRET` | generated secret | Vercel Cron sends it automatically as `Authorization: Bearer …` |
 | `NEXT_PUBLIC_APP_URL` | `https://<project>.vercel.app` (or your custom domain) | Build-time |
 | `ALERT_BASE_URL` | same public URL | Links inside alert emails/SMS |
-| `NEXT_PUBLIC_REGION_NAME` | e.g. `Meridian Health Region` | Build-time; optional (default) |
-| `NEXT_PUBLIC_REGION_CENTER_LAT` / `_LNG` | e.g. `33.6844` / `73.0479` | Build-time; map centre |
-| `NEXT_PUBLIC_CURRENCY` | e.g. `PKR` | Build-time |
+| `NEXT_PUBLIC_APP_NAME` | optional; default `MedRegistry Togdheer Sool Sanaag Regions` | Build-time; full app name in titles/metadata |
+| `NEXT_PUBLIC_REGION_LABEL` | optional; default `Togdheer, Sool, Sanaag Regions` | Build-time; region label in brand and copy |
+| `NEXT_PUBLIC_REGION_LAT` / `NEXT_PUBLIC_REGION_LNG` | optional; default `9.2` / `46.6` | Build-time; map centre |
+| `NEXT_PUBLIC_CURRENCY_CODE` | optional; default `USD` | Build-time; consultation fee currency |
 | `MAX_UPLOAD_BYTES` | e.g. `3145728` (3 MB) | Recommended on Vercel — see limits below |
 | Storage | `BLOB_READ_WRITE_TOKEN` (auto-injected by the Blob integration) **or** `STORAGE_DRIVER=s3` + `S3_*` variables | Step 2 |
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | optional | Step 3 |
@@ -209,6 +210,8 @@ git push -u origin main
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` | optional | SMS alerts |
 
 4. Deploy. `NEXT_PUBLIC_*` values are baked into the client bundle at build time — if you change one, trigger a redeploy (env changes in Vercel usually trigger one automatically).
+
+> **Rebrand note:** the app now reads `NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_REGION_LABEL`, `NEXT_PUBLIC_REGION_LAT` / `NEXT_PUBLIC_REGION_LNG` and `NEXT_PUBLIC_CURRENCY_CODE`. The old `NEXT_PUBLIC_REGION_NAME`, `NEXT_PUBLIC_REGION_CENTER_*` and `NEXT_PUBLIC_CURRENCY` variables are no longer used and can be removed from the Vercel project. If none of the new variables are set, the defaults above apply automatically.
 
 > **PII key + seed alignment:** the national-ID ciphertext and the HMAC search index in the database are produced with `PII_ENCRYPTION_KEY`. If you seeded Neon from your machine, your local `.env` must have used the **same** key as the Vercel environment variable. If you seeded with a placeholder key and later change it, national IDs can no longer be decrypted or matched by hash — re-seed the demo or keep the original key.
 
@@ -220,6 +223,7 @@ Open `https://<project>.vercel.app` and check, in order:
 
 1. **Public site** loads: `/`, `/doctors`, `/clinics`, `/map` (map tiles come from OpenStreetMap in the browser).
 2. **Sign in** with a seeded account (e.g. `admin@medreg.health` / `Admin@12345`) — you should land on `/admin`. Session cookies are `Secure` in production, so use the HTTPS URL.
+   Then open **Governance → Users & access** (`/admin/users`) and confirm you can see every account's login details; use **Reset password** to set a new password for a test account and confirm signing in with it works (the old session and old password stop working immediately).
 3. **Upload + download**: as officer/admin upload a document on any doctor or clinic (or use the registration wizard), then open it in the review screen. The request goes to `/api/documents/[id]` and the file should come from Blob/R2, not the local disk. Check Vercel → Logs if it fails (missing storage variables produce an explicit message).
 4. **Public photo**: a verified doctor's photo is served through `/api/doctors/[id]/photo`.
 5. **Export**: generate CSV/XLSX/PDF from a register (audited).

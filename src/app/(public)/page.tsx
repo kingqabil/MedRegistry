@@ -19,7 +19,7 @@ import { HeroSearch } from "@/components/public/hero-search";
 import { SpecialtyIcon } from "@/components/specialty-icon";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/misc";
-import { SPECIALTIES } from "@/lib/constants";
+import { REGION_NAME, SPECIALTIES } from "@/lib/constants";
 import { formatNumber } from "@/lib/format";
 import {
   getActiveDistricts,
@@ -81,7 +81,7 @@ export default async function HomePage() {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-400 opacity-70" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-600" />
               </span>
-              Meridian Health Region · Official register
+              {REGION_NAME} · Official register
             </div>
             <h1 className="display-title mt-6 text-[42px] leading-[1.04] sm:text-[56px] lg:text-[64px]">
               Find care you can <span className="relative inline-block italic text-brand-700">verify<svg aria-hidden viewBox="0 0 200 14" className="absolute -bottom-2 left-0 h-3 w-full text-coral-400" preserveAspectRatio="none"><path d="M3 10 C 45 2, 95 12, 197 5" stroke="currentColor" strokeWidth="3.5" fill="none" strokeLinecap="round" /></svg></span>.

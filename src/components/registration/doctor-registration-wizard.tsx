@@ -695,7 +695,7 @@ export function DoctorRegistrationWizard({
                     type="tel"
                     value={personal.phone}
                     onChange={(e) => setPersonal((p) => ({ ...p, phone: e.target.value }))}
-                    placeholder="+92 300 1234567"
+                    placeholder="+252 63 555 1000"
                     aria-invalid={Boolean(err("phone")) || undefined}
                   />
                 </Field>
@@ -813,7 +813,7 @@ export function DoctorRegistrationWizard({
                     id="reg-license"
                     value={license.licenseNumber}
                     onChange={(e) => setLicense((l) => ({ ...l, licenseNumber: e.target.value.toUpperCase() }))}
-                    placeholder="e.g. PMDC-48213"
+                    placeholder="e.g. SMC-48213"
                     className="font-mono uppercase"
                     aria-invalid={Boolean(err("licenseNumber")) || undefined}
                   />

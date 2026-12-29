@@ -23,7 +23,7 @@ Success responses vary per endpoint (documented below); mutation endpoints typic
 { "error": "Human readable message", "code": "MACHINE_CODE", "fieldErrors": { "field": ["message"] } }
 ```
 
-`code` is one of `VALIDATION_ERROR` (422), `INVALID_CREDENTIALS` (401), `UNAUTHORIZED` (401), `FORBIDDEN` (403), `RECORD_SUSPENDED` (403), `CSRF_BLOCKED` (403), `NOT_FOUND` (404), `INVALID_STATE` (409), `CHECKLIST_INCOMPLETE` (409), `DUPLICATE_RECORD` (409), `INVALID_FORM_DATA` (400), `INVALID_FORMAT` (400), `RATE_LIMITED` (429), `INTERNAL_ERROR` (500). `fieldErrors` is present on validation failures only.
+`code` is one of `VALIDATION_ERROR` (422), `INVALID_CREDENTIALS` (401), `UNAUTHORIZED` (401), `FORBIDDEN` (403), `ACCOUNT_DISABLED` (403), `RECORD_SUSPENDED` (403), `CSRF_BLOCKED` (403), `NOT_FOUND` (404), `INVALID_STATE` (409), `CHECKLIST_INCOMPLETE` (409), `DUPLICATE_RECORD` (409), `LAST_SUPER_ADMIN` (409), `INVALID_FORM_DATA` (400), `INVALID_FORMAT` (400), `SELF_ROLE_CHANGE` (422), `SELF_DEACTIVATION` (422), `ROLE_TRANSITION_NOT_ALLOWED` (422), `RATE_LIMITED` (429), `INTERNAL_ERROR` (500). `fieldErrors` is present on validation failures only.
 
 ### Status codes used
 
@@ -122,17 +122,17 @@ Multipart form data. Rate-limited per IP (8 per hour). Fields:
 
 ```jsonc
 {
-  "fullName": "Dr Ayesha Khan", "gender": "FEMALE", "dateOfBirth": "1988-04-12",
-  "nationalIdType": "NATIONAL_ID", "nationalId": "35202-1234567-8",
-  "phone": "+92 300 1234567", "email": "ayesha@example.com",
+  "fullName": "Dr Ayaan Warsame", "gender": "MALE", "dateOfBirth": "1988-04-12",
+  "nationalIdType": "NATIONAL_ID", "nationalId": "TGD-4183056-2",
+  "phone": "+252 63 555 1000", "email": "ayaan.warsame@example.com",
   "primarySpecialization": "Cardiology", "subSpecialties": ["Interventional Cardiology"],
-  "biography": "…", "languages": ["English", "Urdu"], "yearsOfExperience": 9,
-  "licenseNumber": "PMC-12345", "licenseIssueDate": "2020-01-01", "licenseExpiryDate": "2027-01-01",
+  "biography": "…", "languages": ["English", "Somali"], "yearsOfExperience": 9,
+  "licenseNumber": "SMC-12345", "licenseIssueDate": "2020-01-01", "licenseExpiryDate": "2027-01-01",
   "isAcceptingPatients": true,
-  "qualifications": [{ "title": "MBBS", "institution": "…", "country": "Pakistan", "graduationYear": 2011 }],   // 1–8
+  "qualifications": [{ "title": "MBBS", "institution": "…", "country": "Somaliland", "graduationYear": 2011 }],   // 1–8
   "existingClinics": [{ "clinicId": "…", "role": "VISITING_CONSULTANT", "schedule": { "days": ["Mon"], "start": "16:00", "end": "19:00" } }],
   "newClinics": [{ /* clinicCreateSchema fields */ }],                                         // 0–5, optional
-  "account": { "email": "ayesha@example.com", "password": "…" },  // required for /registrations/doctor, optional for staff POST /doctors
+  "account": { "email": "ayaan.warsame@example.com", "password": "…" },  // required for /registrations/doctor, optional for staff POST /doctors
   "consent": true                                                 // required
 }
 ```
@@ -280,6 +280,18 @@ Runs the licence expiry job immediately. Response `{ result }`:
 
 There is no district delete endpoint; active clinics reference districts (`onDelete: Restrict`). Deactivate a district with `isActive: false` instead.
 
+### Users & access
+All endpoints require `SUPER_ADMIN`. Responses never include `passwordHash` or `tokenVersion`; passwords are one-way bcrypt hashes and cannot be read back. The `User` row shape returned is `{ id, name, email, phone, role, isActive, lastLoginAt, createdAt, updatedAt, linkedDoctor }`, where `linkedDoctor` is `{ id, registrationNumber, verificationStatus }` for doctor accounts or `null`.
+
+| Endpoint | Body | Response / behaviour |
+|---|---|---|
+| `GET /api/admin/users` | — | `{ users }` — every account (staff and doctors), staff roles first, then by name, with login metadata |
+| `POST /api/admin/users` | `{ name, email, phone?, role: "SUPER_ADMIN" \| "REGISTRATION_OFFICER", password, isActive? }` (strict) | `201 { user }`; password hashed with bcrypt (cost 10) and must meet the password policy; `409 DUPLICATE_RECORD` if the email exists; audited `USER_CREATED` |
+| `PATCH /api/admin/users/{id}` | any subset of `{ name, email, phone (string or null), role: "SUPER_ADMIN" \| "REGISTRATION_OFFICER" \| "DOCTOR", isActive }` (strict; at least one field) | `{ user }`; audited `USER_UPDATED` with the changed fields. Changing `email`, `role` or `isActive` increments `tokenVersion` and revokes all of that user's sessions (if it is your own email, a fresh cookie is issued). Phone-only/name-only edits keep sessions. `409 DUPLICATE_RECORD` on email clash |
+| `POST /api/admin/users/{id}/password` | `{ newPassword }` (strict) | `{ success: true }`; replaces the password hash, increments `tokenVersion` (all sessions revoked; if resetting your own password a fresh cookie is issued) and writes `USER_PASSWORD_RESET` (metadata records `role` and `self`, never the password) |
+
+Guards on `PATCH`: a super admin cannot change their own role (`422 SELF_ROLE_CHANGE`) or deactivate their own account (`422 SELF_DEACTIVATION`); doctor accounts and staff accounts cannot be converted between each other here (`422 ROLE_TRANSITION_NOT_ALLOWED`) because doctor logins are linked to practitioner records; and the last active `SUPER_ADMIN` cannot be demoted or deactivated (`409 LAST_SUPER_ADMIN`). There is no delete-account endpoint — deactivate with `isActive: false` so audit history and doctor links stay intact.
+
 ---
 
 ## 9. Exports — staff (`SUPER_ADMIN`, `REGISTRATION_OFFICER`)
@@ -310,5 +322,6 @@ Requires `Authorization: Bearer <CRON_SECRET>` or `?secret=<CRON_SECRET>` (const
 | Verification — clinics | `CLINIC_LICENSE_VERIFIED`, `CLINIC_LICENSE_UNVERIFIED`, `CLINIC_APPROVED`, `CLINIC_REJECTED`, `CLINIC_SUSPENDED`, `CLINIC_REOPENED` |
 | Privacy & exports | `PII_ACCESSED`, `DOCUMENT_VIEWED`, `EXPORT_GENERATED` (entity type `Export`, metadata `{resource, format, filters, rowCount, truncated}`) |
 | Districts & expiry | `DISTRICT_CREATED`, `DISTRICT_UPDATED`, `EXPIRY_SCAN_RUN`, `LICENSE_EXPIRY_ALERTED`, `DOCTOR_LICENSE_EXPIRED`, `CLINIC_LICENSE_EXPIRED` |
+| Users & access | `USER_CREATED`, `USER_UPDATED`, `USER_PASSWORD_RESET` (entity type `User`) |
 
 Every entry stores actor id/name/role (or `System` for cron), entity type/id, human summary, JSON metadata, client IP and user agent.

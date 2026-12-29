@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MapPinned } from "lucide-react";
 import { MapExplorer } from "@/components/map/map-explorer";
 import { getActiveDistricts, getMapClinics } from "@/lib/queries/public";
+import { REGION_NAME } from "@/lib/constants";
 import { formatNumber } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Explore the map",
   description:
-    "Interactive map of licensed clinics, hospitals, polyclinics and diagnostic centres across the Meridian Health Region.",
+    `Interactive map of licensed clinics, hospitals, polyclinics and diagnostic centres across the ${REGION_NAME}.`,
 };
 
 type SP = Record<string, string | string[] | undefined>;

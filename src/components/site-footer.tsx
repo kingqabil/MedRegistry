@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { HeartPulse, LockKeyhole, ShieldCheck } from "lucide-react";
-import { REGION_NAME } from "@/lib/constants";
+import { APP_NAME, BRAND_NAME, REGION_NAME } from "@/lib/constants";
 
 const COLUMNS = [
   {
@@ -39,7 +39,7 @@ export function SiteFooter() {
               <HeartPulse className="h-5 w-5" aria-hidden />
             </span>
             <div className="leading-none">
-              <span className="block font-display text-[22px] font-semibold tracking-[-0.02em] text-brand-950">MedRegistry</span>
+              <span className="block font-display text-[22px] font-semibold tracking-[-0.02em] text-brand-950">{BRAND_NAME}</span>
               <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-brand-600">{REGION_NAME}</span>
             </div>
           </div>
@@ -75,7 +75,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-sand-200">
         <div className="shell flex flex-col gap-2 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} {REGION_NAME}. Demonstration registry for licensed healthcare professionals.</p>
+          <p>© {new Date().getFullYear()} {APP_NAME}. Demonstration registry for licensed healthcare professionals.</p>
           <p>Licence expiry alerts run automatically · Records update in real time</p>
         </div>
       </div>

@@ -1,8 +1,8 @@
-# MedRegistry — Regional Doctor & Clinic Registry
+# MedRegistry — Togdheer, Sool, Sanaag Regions Doctor & Clinic Registry
 
 A production-ready registry for a regional health authority: a public directory of verified doctors and licensed facilities (with search, filters and an interactive map), a multi-step doctor registration wizard, a staff workspace for registration officers, an administrator verification console with licence-expiry alerts, analytics, exports and a tamper-evident audit trail, and a self-service doctor portal.
 
-The demo region is the fictional **Meridian Health Region** (8 districts, Pakistani rupee consultation fees, PKR).
+The registry is configured for the **Togdheer, Sool, Sanaag Regions** of Somaliland (8 districts — Burco, Oodweyne, Buuhoodle, Laascaanood, Taleex, Xudun, Ceerigaabo and Ceel Afweyn — with consultation fees shown in USD). All demo data is sample/demo content.
 
 | | |
 |---|---|
@@ -63,9 +63,10 @@ Seed contents: 8 districts, 28 doctors across every verification state (includin
 | `AUTH_SECRET` | yes | HMAC key for signing session JWTs (≥ 32 random characters) |
 | `PII_ENCRYPTION_KEY` | yes | 32-byte key (64 hex chars) for AES-256-GCM encryption of national ID numbers |
 | `NEXT_PUBLIC_APP_URL` | no | Public base URL of the app (inlined at build time) |
-| `NEXT_PUBLIC_REGION_NAME` | no | Region name shown in the UI (default “Meridian Health Region”) |
-| `NEXT_PUBLIC_REGION_CENTER_LAT` / `_LNG` | no | Default map centre |
-| `NEXT_PUBLIC_CURRENCY` | no | Currency label for fees (default `PKR`) |
+| `NEXT_PUBLIC_APP_NAME` | no | Full application name used in titles, metadata and footer (default `MedRegistry Togdheer Sool Sanaag Regions`) |
+| `NEXT_PUBLIC_REGION_LABEL` | no | Region label shown in the brand lockup and copy (default `Togdheer, Sool, Sanaag Regions`) |
+| `NEXT_PUBLIC_REGION_LAT` / `NEXT_PUBLIC_REGION_LNG` | no | Default map centre (default `9.2` / `46.6`) |
+| `NEXT_PUBLIC_CURRENCY_CODE` | no | Currency code for consultation fee ranges (default `USD`) |
 | `STORAGE_DRIVER` | no | `local` (default), `vercel-blob` or `s3`. Unset + Vercel Blob store connected → `vercel-blob` automatically |
 | `UPLOAD_DIR` | no | Local driver only: upload directory (default `./storage/uploads`) |
 | `BLOB_READ_WRITE_TOKEN` | no | Vercel Blob driver — injected automatically when a Blob store is connected to the Vercel project |
@@ -145,6 +146,7 @@ ESLint is not configured in this project (`next lint` is deprecated in Next 15 a
 - **Doctor review** — verification checklist (identity, licence), qualification review with certificates, national ID reveal (audited), approve / reject / suspend / reopen with mandatory reasons where required, blocker explanations.
 - **Clinic review** — licence verification, documents, linked doctors, approve / reject / suspend / reopen.
 - **Registers** — full doctor and clinic registers with filters; admin edits keep the record's status.
+- **Users & access** (`/admin/users`) — view every account's login details (email, role, phone, active status, last sign-in, linked doctor record), add Regional Health Authority or Registration Officer accounts, edit profiles/roles, activate or deactivate accounts, and set a new password for any user including other admins. Passwords are stored as one-way bcrypt hashes and cannot be viewed; a password reset immediately signs that user out of all sessions. Self-demotion, self-deactivation and removal of the last active Regional Health Authority account are blocked, and every change is audited (`USER_CREATED`, `USER_UPDATED`, `USER_PASSWORD_RESET`).
 - **Districts** — create and edit districts and activate/deactivate them (the database prevents deleting a district that still has clinics); used for filtering, map centring and analytics.
 - **Notifications** — expiry warnings, submissions, decisions; mark read / mark all read.
 - **Audit trail** — searchable, filterable, paginated append-only log.
@@ -206,4 +208,4 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/API.md`](docs/API.md)
 - Behind a reverse proxy make sure `X-Forwarded-For` is set so audit entries record the real client IP.
 - Run `npm run db:migrate` on deploy (never `db:push` in production). Back up the database — the audit table is append-only by trigger, including for the table owner.
 - The build does not need a database connection: every database-backed page is rendered dynamically at request time.
-- To use a different region, change the `NEXT_PUBLIC_REGION_*` variables and seed the `District` rows with that region's districts and coordinates.
+- To use a different region, change `NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_REGION_LABEL`, `NEXT_PUBLIC_REGION_LAT` / `_LNG` and `NEXT_PUBLIC_CURRENCY_CODE`, then update or seed the `District` rows with that region's districts and coordinates.

@@ -216,7 +216,7 @@ export function DocumentManager({
               </Select>
             </Field>
             <Field label="Title (optional)" htmlFor="doc-title" error={errors.title?.[0]}>
-              <Input id="doc-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder="e.g. Renewed PMDC certificate" />
+              <Input id="doc-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder="e.g. Renewed SMC certificate" />
             </Field>
             <div className="sm:col-span-2">
               <FileInput

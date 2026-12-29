@@ -90,7 +90,7 @@ export function DoctorFilters({
             </select>
           </FieldShell>
           <FieldShell label="Licence number" className="lg:col-span-3">
-            <input type="text" name="license" defaultValue={values.license ?? ""} placeholder="e.g. PMDC-4821" className={inputClass} />
+            <input type="text" name="license" defaultValue={values.license ?? ""} placeholder="e.g. SMC-4821" className={inputClass} />
           </FieldShell>
         </div>
       ) : null}

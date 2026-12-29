@@ -20,6 +20,7 @@ import {
 import { DoctorCard } from "@/components/public/doctor-card";
 import { Button } from "@/components/ui/button";
 import { Avatar, Crumb } from "@/components/ui/misc";
+import { REGION_NAME } from "@/lib/constants";
 import { affiliationRoleLabel, formatDate, formatDateTime, formatFeeRange, formatSchedule } from "@/lib/format";
 import { getPublicDoctorById, getPublicDoctors } from "@/lib/queries/public";
 import { prisma } from "@/lib/prisma";
@@ -34,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!doctor) return { title: "Doctor not found" };
   return {
     title: `${doctor.fullName} — ${doctor.primarySpecialization}`,
-    description: `${doctor.fullName} is a verified ${doctor.primarySpecialization} specialist in the Meridian Health Region. View qualifications, clinics and consultation details.`,
+    description: `${doctor.fullName} is a verified ${doctor.primarySpecialization} specialist in the ${REGION_NAME}. View qualifications, clinics and consultation details.`,
   };
 }
 

@@ -6,7 +6,7 @@ import { ClinicFilters } from "@/components/public/directory-filters";
 import { Pagination } from "@/components/public/pagination";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/misc";
-import { SPECIALTIES } from "@/lib/constants";
+import { REGION_NAME, SPECIALTIES } from "@/lib/constants";
 import { formatNumber } from "@/lib/format";
 import { getActiveDistricts, getPublicClinics, getSpecialtyOptions } from "@/lib/queries/public";
 
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Clinics & hospitals",
   description:
-    "Browse licensed clinics, polyclinics, hospitals and diagnostic centres across the Meridian Health Region.",
+    `Browse licensed clinics, polyclinics, hospitals and diagnostic centres across the ${REGION_NAME}.`,
 };
 
 type SP = Record<string, string | string[] | undefined>;

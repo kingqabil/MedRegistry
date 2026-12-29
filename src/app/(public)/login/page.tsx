@@ -4,12 +4,13 @@ import { redirect } from "next/navigation";
 import { BadgeCheck, BellRing, FileLock2, HeartPulse, ShieldCheck } from "lucide-react";
 import { LoginForm } from "@/components/auth/login-form";
 import { getCurrentUser, homePathForRole } from "@/lib/auth";
+import { APP_NAME, BRAND_NAME } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "Sign in to the MedRegistry authority workspace, registration desk or doctor portal.",
+  description: `Sign in to the ${APP_NAME} authority workspace, registration desk or doctor portal.`,
 };
 
 const POINTS = [
@@ -31,7 +32,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
       <div className="shell relative grid gap-10 py-12 lg:grid-cols-[1fr_480px] lg:items-center lg:py-20">
         <div className="animate-fade-up">
-          <p className="eyebrow">MedRegistry accounts</p>
+          <p className="eyebrow">{BRAND_NAME} accounts</p>
           <h1 className="display-title mt-3 text-4xl leading-[1.06] sm:text-[52px]">
             The region&apos;s register,<br />
             <span className="italic text-brand-700">in your hands.</span>
@@ -56,7 +57,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </ul>
 
           <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border border-sand-200 bg-white/70 px-5 py-4 text-sm">
-            <span className="flex items-center gap-2 font-semibold text-brand-950"><HeartPulse className="h-4 w-4 text-brand-600" aria-hidden /> MedRegistry</span>
+            <span className="flex items-center gap-2 font-semibold text-brand-950"><HeartPulse className="h-4 w-4 text-brand-600" aria-hidden /> {APP_NAME}</span>
             <span className="flex items-center gap-1.5 text-slate-600"><BadgeCheck className="h-4 w-4 text-brand-600" aria-hidden /> Verified by the Regional Health Authority</span>
             <Link href="/" className="ml-auto font-semibold text-brand-700 underline-offset-2 hover:underline">Back to directory</Link>
           </div>

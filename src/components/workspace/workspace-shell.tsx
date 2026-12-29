@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { apiRequest } from "@/lib/client";
-import { ROLE_LABELS, type Role } from "@/lib/constants";
+import { APP_NAME, BRAND_NAME, REGION_NAME, ROLE_LABELS, type Role } from "@/lib/constants";
 import { cn, initials } from "@/lib/format";
 
 interface NavItem {
@@ -61,7 +61,10 @@ function navFor(role: Role): NavGroup[] {
       },
       {
         label: "Governance",
-        items: [{ href: "/admin/audit", label: "Audit trail", icon: ScrollText }],
+        items: [
+          { href: "/admin/users", label: "Users & access", icon: Users },
+          { href: "/admin/audit", label: "Audit trail", icon: ScrollText },
+        ],
       },
     ];
   }
@@ -168,16 +171,18 @@ export function WorkspaceShell({
           <Link
             href="/"
             className="flex items-center gap-2.5 rounded-xl"
-            aria-label="MedRegistry — public site"
-            title={compact ? "MedRegistry" : undefined}
+            aria-label={`${APP_NAME} — public site`}
+            title={compact ? APP_NAME : undefined}
           >
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-700 text-white shadow-sm">
               <HeartPulse className="h-5 w-5" aria-hidden />
             </span>
             {compact ? null : (
-              <span className="leading-tight">
-                <span className="block font-display text-[19px] font-semibold text-brand-950">MedRegistry</span>
-                <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Workspace</span>
+              <span className="min-w-0 leading-tight">
+                <span className="block font-display text-[19px] font-semibold text-brand-950">{BRAND_NAME}</span>
+                <span className="block truncate text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500" title={REGION_NAME}>
+                  {REGION_NAME}
+                </span>
               </span>
             )}
           </Link>
@@ -292,7 +297,7 @@ export function WorkspaceShell({
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-700 text-white">
             <HeartPulse className="h-4 w-4" aria-hidden />
           </span>
-          <span className="font-display text-lg font-semibold text-brand-950">MedRegistry</span>
+          <span className="font-display text-lg font-semibold text-brand-950">{BRAND_NAME}</span>
         </Link>
         <button
           type="button"

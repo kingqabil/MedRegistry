@@ -6,7 +6,7 @@ import { DoctorFilters } from "@/components/public/directory-filters";
 import { Pagination, buildQuery } from "@/components/public/pagination";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/misc";
-import { SPECIALTIES } from "@/lib/constants";
+import { REGION_NAME, SPECIALTIES } from "@/lib/constants";
 import { formatNumber } from "@/lib/format";
 import {
   getActiveDistricts,
@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Find a verified doctor",
   description:
-    "Search licensed doctors across the Meridian Health Region by specialty, district, clinic, language and availability.",
+    `Search licensed doctors across the ${REGION_NAME} by specialty, district, clinic, language and availability.`,
 };
 
 type SP = Record<string, string | string[] | undefined>;
