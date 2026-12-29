@@ -1,0 +1,343 @@
+// MedRegistry — Regional Doctor & Clinic Registry
+// PostgreSQL schema (Prisma ORM)
+//
+// Security notes:
+//  - Doctor.nationalIdEncrypted holds AES-256-GCM ciphertext (never plaintext).
+//  - Doctor.nationalIdHash is an HMAC-SHA256 digest used for duplicate detection.
+//  - AuditLog is append-only; a PostgreSQL trigger blocks UPDATE and DELETE.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  REGISTRATION_OFFICER
+  DOCTOR
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  SUSPENDED
+  EXPIRED
+}
+
+enum QualificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum FacilityType {
+  PRIVATE_CLINIC
+  POLYCLINIC
+  HOSPITAL
+  DIAGNOSTIC_CENTER
+}
+
+enum AffiliationRole {
+  OWNER
+  VISITING_CONSULTANT
+  FULL_TIME_PRACTITIONER
+}
+
+enum DocumentType {
+  PROFILE_PHOTO
+  NATIONAL_ID
+  MEDICAL_LICENSE
+  DEGREE_CERTIFICATE
+  CLINIC_LICENSE
+  OTHER
+}
+
+enum NotificationAudience {
+  ADMINS
+  DOCTOR
+}
+
+enum NotificationType {
+  APPLICATION_SUBMITTED
+  APPLICATION_APPROVED
+  APPLICATION_REJECTED
+  DOCUMENT_VERIFIED
+  DOCUMENT_REJECTED
+  LICENSE_EXPIRING
+  LICENSE_EXPIRED
+  RECORD_SUSPENDED
+  RECORD_REINSTATED
+  SYSTEM
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(DOCTOR)
+  phone        String?
+  isActive     Boolean  @default(true)
+  tokenVersion Int      @default(0)
+  lastLoginAt  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  doctor                  Doctor?
+  notifications           Notification[]
+  uploadedDocuments       Document[]       @relation("DocumentUploadedBy")
+  createdDoctors          Doctor[]         @relation("DoctorCreatedBy")
+  reviewedDoctors         Doctor[]         @relation("DoctorReviewedBy")
+  licensedDoctors         Doctor[]         @relation("DoctorLicenseVerifiedBy")
+  identityCheckedDoctors  Doctor[]         @relation("DoctorIdentityVerifiedBy")
+  verifiedQualifications  Qualification[]  @relation("QualificationVerifiedBy")
+  createdClinics          Clinic[]         @relation("ClinicCreatedBy")
+  reviewedClinics         Clinic[]         @relation("ClinicReviewedBy")
+  licensedClinics         Clinic[]         @relation("ClinicLicenseVerifiedBy")
+  auditLogs               AuditLog[]       @relation("AuditActor")
+
+  @@index([role])
+}
+
+model District {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  city        String
+  region      String
+  description String?
+  latitude    Float?
+  longitude   Float?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  clinics Clinic[]
+}
+
+model Doctor {
+  id                   String             @id @default(cuid())
+  registrationNumber   String             @unique
+  userId               String?            @unique
+  user                 User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  // Identity (national ID is encrypted at rest)
+  fullName             String
+  nationalIdType       String             @default("NATIONAL_ID")
+  nationalIdEncrypted  String             @db.Text
+  nationalIdHash       String             @unique
+  nationalIdLast4      String
+  gender               Gender
+  dateOfBirth          DateTime
+  phone                String
+  email                String?
+  photoDocumentId      String?            @unique
+  photoDocument        Document?          @relation("DoctorPhoto", fields: [photoDocumentId], references: [id], onDelete: SetNull)
+
+  // Professional profile
+  primarySpecialization String
+  subSpecialties       String[]           @default([])
+  biography            String?            @db.Text
+  languages            String[]           @default([])
+  yearsOfExperience    Int?
+  licenseNumber        String             @unique
+  licenseIssueDate     DateTime
+  licenseExpiryDate    DateTime
+  isAcceptingPatients  Boolean            @default(true)
+
+  // Verification workflow
+  verificationStatus      VerificationStatus @default(PENDING)
+  statusReason            String?            @db.Text
+  submittedAt             DateTime           @default(now())
+  licenseVerifiedAt       DateTime?
+  licenseVerifiedById     String?
+  licenseVerifiedBy       User?              @relation("DoctorLicenseVerifiedBy", fields: [licenseVerifiedById], references: [id], onDelete: SetNull)
+  identityVerifiedAt      DateTime?
+  identityVerifiedById    String?
+  identityVerifiedBy      User?              @relation("DoctorIdentityVerifiedBy", fields: [identityVerifiedById], references: [id], onDelete: SetNull)
+  reviewedAt              DateTime?
+  reviewedById            String?
+  reviewedBy              User?              @relation("DoctorReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  createdById             String?
+  createdBy               User?              @relation("DoctorCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  qualifications       Qualification[]
+  affiliations         DoctorClinic[]
+  documents            Document[]         @relation("DoctorDocuments")
+
+  @@index([verificationStatus])
+  @@index([primarySpecialization])
+  @@index([licenseExpiryDate])
+  @@index([fullName])
+  @@index([createdAt])
+}
+
+model Qualification {
+  id               String              @id @default(cuid())
+  doctorId         String
+  doctor           Doctor              @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  title            String
+  institution      String
+  country          String
+  graduationYear   Int
+  status           QualificationStatus @default(PENDING)
+  reviewNote       String?
+  verifiedAt       DateTime?
+  verifiedById     String?
+  verifiedBy       User?               @relation("QualificationVerifiedBy", fields: [verifiedById], references: [id], onDelete: SetNull)
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  documents        Document[]
+
+  @@index([doctorId])
+  @@index([status])
+}
+
+model Clinic {
+  id                   String             @id @default(cuid())
+  registrationNumber   String             @unique
+  name                 String
+  licenseNumber        String             @unique
+  facilityType         FacilityType
+  districtId           String
+  district             District           @relation(fields: [districtId], references: [id], onDelete: Restrict)
+  address              String
+  latitude             Float
+  longitude            Float
+  phone                String
+  email                String?
+  description          String?            @db.Text
+  operatingHours       Json               // { openTime: "09:00", closeTime: "17:00", days: ["Mon", ...], notes?: string }
+  consultationFeeMin   Int
+  consultationFeeMax   Int
+
+  licenseIssueDate     DateTime
+  licenseExpiryDate    DateTime
+  verificationStatus   VerificationStatus @default(PENDING)
+  statusReason         String?            @db.Text
+  submittedAt          DateTime           @default(now())
+  licenseVerifiedAt    DateTime?
+  licenseVerifiedById  String?
+  licenseVerifiedBy    User?              @relation("ClinicLicenseVerifiedBy", fields: [licenseVerifiedById], references: [id], onDelete: SetNull)
+  reviewedAt           DateTime?
+  reviewedById         String?
+  reviewedBy           User?              @relation("ClinicReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  createdById          String?
+  createdBy            User?              @relation("ClinicCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  affiliations         DoctorClinic[]
+  documents            Document[]         @relation("ClinicDocuments")
+
+  @@index([verificationStatus])
+  @@index([districtId])
+  @@index([licenseExpiryDate])
+  @@index([facilityType])
+  @@index([name])
+}
+
+model DoctorClinic {
+  id         String          @id @default(cuid())
+  doctorId   String
+  doctor     Doctor          @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  clinicId   String
+  clinic     Clinic          @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  role       AffiliationRole @default(FULL_TIME_PRACTITIONER)
+  schedule   Json?           // { days: ["Mon", "Wed"], start: "16:00", end: "20:00", notes?: string }
+  isActive   Boolean         @default(true)
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+
+  @@unique([doctorId, clinicId])
+  @@index([clinicId])
+  @@index([doctorId])
+}
+
+model Document {
+  id               String        @id @default(cuid())
+  type             DocumentType
+  title            String
+  storageKey       String        @unique
+  originalName     String
+  mimeType         String
+  sizeBytes        Int
+  doctorId         String?
+  doctor           Doctor?       @relation("DoctorDocuments", fields: [doctorId], references: [id], onDelete: Cascade)
+  clinicId         String?
+  clinic           Clinic?       @relation("ClinicDocuments", fields: [clinicId], references: [id], onDelete: Cascade)
+  qualificationId  String?
+  qualification    Qualification? @relation(fields: [qualificationId], references: [id], onDelete: Cascade)
+  uploadedById     String?
+  uploadedBy       User?         @relation("DocumentUploadedBy", fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt        DateTime      @default(now())
+
+  doctorPhoto      Doctor?       @relation("DoctorPhoto")
+
+  @@index([doctorId])
+  @@index([clinicId])
+  @@index([qualificationId])
+}
+
+model Notification {
+  id          String                @id @default(cuid())
+  audience    NotificationAudience
+  recipientId String?
+  recipient   User?                 @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  type        NotificationType
+  title       String
+  message     String                @db.Text
+  entityType  String?
+  entityId    String?
+  actionUrl   String?
+  severity    String                @default("info")
+  dedupeKey   String?               @unique
+  readAt      DateTime?
+  createdAt   DateTime              @default(now())
+
+  @@index([audience, readAt, createdAt])
+  @@index([recipientId, readAt])
+  @@index([entityType, entityId])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorId     String?
+  actor       User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: NoAction)
+  actorRole   String?
+  actorName   String?
+  action      String
+  entityType  String
+  entityId    String
+  summary     String   @db.Text
+  metadata    Json?
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@index([actorId])
+  @@index([action])
+}
+
+model Counter {
+  key   String @id
+  value Int
+}
